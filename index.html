@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart WMS | Michael Trang Logistics</title>
+  <style>
+    :root {
+      --bg: #f7f5ef;
+      --ink: #171713;
+      --muted: #69675d;
+      --line: #ded8ca;
+      --panel: rgba(255, 252, 244, .86);
+      --panel-strong: #fffaf0;
+      --teal: #166c6b;
+      --teal-soft: #d9efec;
+      --lime: #c6e16b;
+      --coral: #ef765f;
+      --blue: #4c79a8;
+      --violet: #8a6cae;
+      --amber: #d89b38;
+      --shadow: 0 22px 70px rgba(35, 32, 24, .12);
+      --radius: 22px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(198, 225, 107, .42), transparent 29%),
+        radial-gradient(circle at 86% 4%, rgba(239, 118, 95, .28), transparent 27%),
+        linear-gradient(135deg, #f7f5ef 0%, #eef2ed 52%, #f7efe7 100%);
+      color: var(--ink);
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px 18px;
+      border-right: 1px solid rgba(23, 23, 19, .1);
+      background: rgba(255, 250, 240, .68);
+      backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: conic-gradient(from 140deg, var(--teal), var(--lime), var(--coral), var(--teal));
+      display: grid;
+      place-items: center;
+      color: #fffaf0;
+      font-weight: 800;
+      box-shadow: 0 16px 34px rgba(22, 108, 107, .22);
+    }
+
+    .brand strong { display: block; letter-spacing: -.02em; }
+    .brand span { color: var(--muted); font-size: 12px; }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav button {
+      border: 0;
+      width: 100%;
+      min-height: 44px;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav button:hover { background: rgba(22, 108, 107, .08); color: var(--ink); }
+    .nav button.active { background: var(--ink); color: #fffaf0; }
+
+    .icon {
+      width: 19px;
+      height: 19px;
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+
+    .role-card {
+      margin-top: auto;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid rgba(23, 23, 19, .1);
+      box-shadow: 0 14px 30px rgba(35, 32, 24, .08);
+    }
+
+    .role-card label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    select, input[type="search"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .58);
+      color: var(--ink);
+      padding: 12px 13px;
+      outline: none;
+    }
+
+    select:focus, input[type="search"]:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(22, 108, 107, .12);
+    }
+
+    main {
+      padding: 26px;
+      display: grid;
+      gap: 22px;
+      align-content: start;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .hero {
+      overflow: hidden;
+      position: relative;
+      min-height: 230px;
+      border-radius: 30px;
+      background:
+        linear-gradient(120deg, rgba(23, 23, 19, .92), rgba(22, 108, 107, .75)),
+        repeating-linear-gradient(90deg, transparent 0 38px, rgba(255, 255, 255, .08) 39px 40px),
+        linear-gradient(135deg, #244b47, #171713);
+      color: #fffaf0;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      bottom: -84px;
+      width: 410px;
+      height: 250px;
+      background:
+        linear-gradient(90deg, transparent 0 7%, rgba(255,255,255,.22) 7% 9%, transparent 9% 18%, rgba(255,255,255,.18) 18% 20%, transparent 20%),
+        linear-gradient(0deg, rgba(198,225,107,.72), rgba(239,118,95,.78));
+      transform: rotate(-10deg);
+      clip-path: polygon(0 18%, 100% 0, 100% 82%, 0 100%);
+      opacity: .55;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      font-size: 12px;
+    }
+
+    h1 {
+      max-width: 680px;
+      margin: 18px 0 10px;
+      font-size: clamp(34px, 6vw, 68px);
+      line-height: .95;
+      letter-spacing: -.055em;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 0;
+      color: rgba(255, 250, 240, .82);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .quick-panel {
+      min-height: 230px;
+      border-radius: 30px;
+      background: var(--panel);
+      border: 1px solid rgba(23, 23, 19, .1);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: grid;
+      align-content: space-between;
+      gap: 16px;
+    }
+
+    .quick-panel h2, .section-head h2, .card h3 {
+      margin: 0;
+      letter-spacing: -.03em;
+    }
+
+    .scanner {
+      border: 1px dashed rgba(22,108,107,.42);
+      border-radius: 22px;
+      padding: 16px;
+      background: rgba(217, 239, 236, .4);
+    }
+
+    .scan-line {
+      height: 46px;
+      border-radius: 14px;
+      background:
+        linear-gradient(90deg, var(--ink) 0 7%, transparent 7% 10%, var(--ink) 10% 12%, transparent 12% 18%, var(--ink) 18% 20%, transparent 20% 28%, var(--ink) 28% 34%, transparent 34% 41%, var(--ink) 41% 44%, transparent 44% 52%, var(--ink) 52% 60%, transparent 60% 66%, var(--ink) 66% 68%, transparent 68% 74%, var(--ink) 74% 86%, transparent 86%);
+      opacity: .82;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat, .card {
+      border: 1px solid rgba(23, 23, 19, .1);
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: 0 16px 42px rgba(35, 32, 24, .08);
+    }
+
+    .stat {
+      padding: 18px;
+      min-height: 126px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .stat span { color: var(--muted); font-size: 13px; }
+    .stat strong { font-size: 34px; letter-spacing: -.04em; }
+
+    .trend {
+      width: fit-content;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .content {
+      display: grid;
+      gap: 18px;
+    }
+
+    .section { display: none; gap: 18px; }
+    .section.active { display: grid; }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .section-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      min-height: 42px;
+      padding: 10px 14px;
+      background: var(--ink);
+      color: #fffaf0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 28px rgba(23, 23, 19, .16);
+    }
+
+    .btn.secondary {
+      background: rgba(23, 23, 19, .07);
+      color: var(--ink);
+      box-shadow: none;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, .8fr);
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .warehouse-map {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(26px, 1fr));
+      grid-auto-rows: 48px;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .slot {
+      border-radius: 12px;
+      border: 1px solid rgba(23, 23, 19, .1);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: var(--ink);
+      background: rgba(255,255,255,.46);
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .slot:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(35,32,24,.1); }
+    .slot.hot { background: rgba(239, 118, 95, .25); }
+    .slot.mid { background: rgba(216, 155, 56, .28); }
+    .slot.cool { background: rgba(22, 108, 107, .18); }
+    .slot.empty { background: rgba(23, 23, 19, .05); color: var(--muted); }
+    .slot.selected { outline: 3px solid rgba(22, 108, 107, .35); background: var(--teal); color: #fffaf0; }
+
+    .mini-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .mini-item {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.44);
+      border: 1px solid rgba(23, 23, 19, .08);
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      white-space: nowrap;
+      background: rgba(22,108,107,.12);
+      color: var(--teal);
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .phase {
+      display: grid;
+      grid-template-columns: 86px minmax(0, 1fr) 110px;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.44);
+      border: 1px solid rgba(23,23,19,.08);
+    }
+
+    .phase b { letter-spacing: -.02em; }
+    .phase small { color: var(--muted); display: block; margin-top: 3px; }
+
+    .progress {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(23,23,19,.08);
+      overflow: hidden;
+    }
+
+    .progress i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--teal), var(--lime));
+    }
+
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .lane {
+      min-height: 360px;
+      border-radius: var(--radius);
+      padding: 14px;
+      background: rgba(255,255,255,.35);
+      border: 1px solid rgba(23, 23, 19, .08);
+    }
+
+    .lane h3 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    .task {
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--panel-strong);
+      border: 1px solid rgba(23, 23, 19, .08);
+      margin-bottom: 10px;
+      cursor: grab;
+    }
+
+    .task strong { display: block; margin-bottom: 6px; }
+    .task p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    .modules {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .module {
+      min-height: 170px;
+      padding: 16px;
+      border-radius: 22px;
+      color: var(--ink);
+      background: rgba(255,255,255,.48);
+      border: 1px solid rgba(23,23,19,.08);
+      display: grid;
+      align-content: space-between;
+      cursor: pointer;
+    }
+
+    .module.active {
+      color: #fffaf0;
+      background: linear-gradient(135deg, var(--ink), var(--teal));
+    }
+
+    .module .symbol {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(22,108,107,.12);
+      font-size: 20px;
+    }
+
+    .module.active .symbol { background: rgba(255,255,255,.15); }
+    .module p { margin: 8px 0 0; color: inherit; opacity: .72; font-size: 13px; line-height: 1.45; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(23,23,19,.08);
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .meter {
+      width: 100%;
+      height: 9px;
+      background: rgba(23,23,19,.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--teal);
+    }
+
+    .chart {
+      height: 280px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      align-items: end;
+      gap: 12px;
+      padding-top: 22px;
+    }
+
+    .bar {
+      min-height: 20px;
+      border-radius: 16px 16px 8px 8px;
+      background: linear-gradient(180deg, var(--teal), #224f4a);
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .bar:nth-child(2n) { background: linear-gradient(180deg, var(--coral), #9e4638); }
+    .bar:nth-child(3n) { background: linear-gradient(180deg, var(--blue), #2e4d6f); }
+
+    .bar span {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bar em {
+      position: absolute;
+      top: calc(100% + 8px);
+      font-style: normal;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      max-width: min(380px, calc(100vw - 44px));
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--ink);
+      color: #fffaf0;
+      box-shadow: var(--shadow);
+      transform: translateY(120%);
+      transition: transform .25s ease;
+      z-index: 20;
+    }
+
+    .toast.show { transform: translateY(0); }
+
+    .mobile-menu {
+      display: none;
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: var(--ink);
+      color: #fffaf0;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1120px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: relative;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid rgba(23, 23, 19, .1);
+      }
+      .nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .role-card { margin-top: 0; }
+      .topbar, .grid-2 { grid-template-columns: 1fr; }
+      .stats, .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .modules { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      main { padding: 16px; }
+      .sidebar { padding: 14px; }
+      .mobile-menu { display: inline-flex; align-items: center; gap: 8px; }
+      .nav { display: none; grid-template-columns: 1fr; }
+      .nav.open { display: grid; }
+      .hero { min-height: 270px; padding: 22px; border-radius: 24px; }
+      .stats, .grid-3, .kanban, .modules { grid-template-columns: 1fr; }
+      .section-head { align-items: start; flex-direction: column; }
+      .phase { grid-template-columns: 1fr; }
+      .warehouse-map { grid-template-columns: repeat(6, minmax(32px, 1fr)); }
+      .mini-item { grid-template-columns: 38px minmax(0, 1fr); }
+      .mini-item .pill { grid-column: 2; width: fit-content; }
+      .chart { gap: 7px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">W</div>
+        <div>
+          <strong>Smart WMS</strong>
+          <span>Michael Trang Logistics</span>
+        </div>
+      </div>
+      <button class="mobile-menu" id="menuBtn" type="button">☰ เมนู</button>
+      <nav class="nav" id="nav">
+        <button class="active" data-view="dashboard" type="button"><span class="icon">⌁</span> ศูนย์ควบคุม</button>
+        <button data-view="operations" type="button"><span class="icon">⇄</span> งานคลัง</button>
+        <button data-view="masters" type="button"><span class="icon">▦</span> Master Data</button>
+        <button data-view="reports" type="button"><span class="icon">◧</span> รายงาน</button>
+        <button data-view="release" type="button"><span class="icon">✓</span> ทดสอบและปล่อยใช้งาน</button>
+      </nav>
+      <div class="role-card">
+        <label for="roleSelect">มุมมองผู้ใช้งาน</label>
+        <select id="roleSelect">
+          <option value="Admin">Admin</option>
+          <option value="Warehouse">Warehouse</option>
+          <option value="Customer">Customer</option>
+        </select>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <section class="hero" aria-label="Smart WMS overview">
+          <span class="eyebrow">Smart Warehouse Management • Single-file HTML</span>
+          <h1>คลังสินค้าอัจฉริยะที่เห็นงานทั้งระบบในจอเดียว</h1>
+          <p>ออกแบบให้ทีมเห็น Inbound, Inventory, Outbound, Dashboard และ Release readiness ในหน้าเดียว ใช้งานง่าย ดูทันสมัย และพร้อมต่อยอดเป็นระบบหลังบ้านกับฐานข้อมูลจริง</p>
+        </section>
+
+        <section class="quick-panel" aria-label="สแกนด่วน">
+          <div>
+            <h2>สแกนสด</h2>
+            <p style="color: var(--muted); line-height: 1.55;">จำลองการรับสินค้าและค้นหาตำแหน่งจัดเก็บอย่างรวดเร็ว</p>
+          </div>
+          <div class="scanner">
+            <div class="scan-line" aria-hidden="true"></div>
+            <p id="scanText" style="margin: 12px 0 0; color: var(--muted);">รอการสแกน: LOT-MTL-260710</p>
+          </div>
+          <button class="btn" id="scanBtn" type="button">สแกนรายการใหม่</button>
+        </section>
+      </div>
+
+      <section class="stats" aria-label="ตัวชี้วัดหลักของคลังสินค้า">
+        <article class="stat">
+          <span>Inventory Accuracy</span>
+          <strong id="accuracy">98.7%</strong>
+          <div class="trend">+1.4% จากรอบก่อน</div>
+        </article>
+        <article class="stat">
+          <span>Inbound Today</span>
+          <strong id="inboundCount">42</strong>
+          <div class="trend">12 รายการรอจัดเก็บ</div>
+        </article>
+        <article class="stat">
+          <span>Outbound SLA</span>
+          <strong id="sla">94%</strong>
+          <div class="trend">หยิบสินค้าเร็วขึ้น 18 นาที</div>
+        </article>
+        <article class="stat">
+          <span>Open Issues</span>
+          <strong id="issues">7</strong>
+          <div class="trend">3 จุดต้องนับสต็อกรอบย่อย</div>
+        </article>
+      </section>
+
+      <div class="content">
+        <section class="section active" id="dashboard">
+          <div class="section-head">
+            <div>
+              <h2>ศูนย์ควบคุมคลังสินค้า</h2>
+              <p>รวมแผนผังพื้นที่จัดเก็บ งานที่ต้องทำ และความเคลื่อนไหวล่าสุดของคลัง</p>
+            </div>
+            <div class="actions">
+              <button class="btn secondary" id="optimizeBtn" type="button">จัดเส้นทางหยิบสินค้า</button>
+              <button class="btn" id="cycleBtn" type="button">เริ่มนับสต็อกรอบย่อย</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <article class="card">
+              <h3>แผนที่ความหนาแน่นคลัง</h3>
+              <p style="color: var(--muted); margin: 6px 0 0;">เลือกช่องเพื่อดูสถานะตำแหน่งจัดเก็บ สต็อก และล็อต/ชุดสินค้า</p>
+              <div class="warehouse-map" id="warehouseMap"></div>
+            </article>
+            <article class="card">
+              <h3>รายละเอียดตำแหน่งจัดเก็บ</h3>
+              <div id="locationDetail" class="mini-list"></div>
+            </article>
+          </div>
+
+          <div class="grid-3">
+            <article class="card">
+              <h3>คิวรับสินค้า</h3>
+              <div class="mini-list" id="inboundList"></div>
+            </article>
+            <article class="card">
+              <h3>รอบส่งสินค้า</h3>
+              <div class="mini-list" id="outboundList"></div>
+            </article>
+            <article class="card">
+              <h3>ศูนย์แจ้งเตือน</h3>
+              <div class="mini-list" id="alertList"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="operations">
+          <div class="section-head">
+            <div>
+              <h2>งานคลัง รับเข้า • คงคลัง • ส่งออก</h2>
+              <p>จำลองกระดานงานจากรับสินค้าไปจนถึงส่งสินค้า พร้อมสถานะที่ทีมคลังอ่านได้ทันที</p>
+            </div>
+            <div class="actions">
+              <button class="btn secondary" id="addTask" type="button">เพิ่มงานจำลอง</button>
+            </div>
+          </div>
+          <div class="kanban" id="kanban"></div>
+        </section>
+
+        <section class="section" id="masters">
+          <div class="section-head">
+            <div>
+              <h2>Master Data</h2>
+              <p>จัดการ Warehouse, Location, Product, Customer และ Supplier ในมุมมองเดียว</p>
+            </div>
+            <input id="masterSearch" type="search" placeholder="ค้นหาข้อมูลหลัก">
+          </div>
+          <div class="modules" id="moduleCards"></div>
+          <article class="card">
+            <h3 id="moduleTitle">Warehouse Master</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>รหัส</th><th>ชื่อ</th><th>ผู้รับผิดชอบ</th><th>สถานะ</th><th>ความจุ</th></tr>
+                </thead>
+                <tbody id="masterRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="section" id="reports">
+          <div class="section-head">
+            <div>
+              <h2>แดชบอร์ดและรายงาน</h2>
+              <p>รายงานหลักสำหรับผู้บริหารและทีมปฏิบัติการ แสดง Throughput, Stock Aging และ SLA</p>
+            </div>
+            <div class="actions">
+              <button class="btn secondary" id="reportBtn" type="button">สร้างรายงานประจำวัน</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <article class="card">
+              <h3>ปริมาณงานรายวัน</h3>
+              <div class="chart" id="throughputChart"></div>
+            </article>
+            <article class="card">
+              <h3>ชุดรายงาน</h3>
+              <div class="mini-list" id="reportList"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="release">
+          <div class="section-head">
+            <div>
+              <h2>ทดสอบ • เอกสาร • ปล่อยใช้งาน</h2>
+              <p>เช็กความพร้อมก่อนปล่อยใช้งานจริง ทั้งเอกสาร การทดสอบ และความเสี่ยง</p>
+            </div>
+            <div class="actions">
+              <button class="btn" id="releaseBtn" type="button">ประเมินความพร้อมปล่อยใช้งาน</button>
+            </div>
+          </div>
+          <div class="grid-3" id="releaseCards"></div>
+          <article class="card">
+            <h3>รายการตรวจความพร้อม</h3>
+            <div class="timeline" id="releaseChecklist"></div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      role: "Admin",
+      selectedLocation: "A-01",
+      activeModule: "Warehouse",
+      scanIndex: 0
+    };
+
+    const locations = Array.from({ length: 48 }, (_, index) => {
+      const zone = String.fromCharCode(65 + Math.floor(index / 12));
+      const slot = `${zone}-${String(index % 12 + 1).padStart(2, "0")}`;
+      const fill = [92, 76, 58, 20, 84, 67, 33, 71, 95, 46, 62, 88][index % 12];
+      const type = fill > 82 ? "hot" : fill > 55 ? "mid" : fill > 25 ? "cool" : "empty";
+      return {
+        slot,
+        fill,
+        type,
+        sku: ["MTL-RICE-25", "MTL-ICE-01", "TRG-PART-9", "CUS-FMCG-12"][index % 4],
+        lot: `LOT-${260700 + index}`,
+        owner: ["Michael Trang", "Retail North", "Customer A", "Supplier Dock"][index % 4]
+      };
+    });
+
+    const queueData = {
+      inbound: [
+        ["PO-7319", "รับสินค้า 18 พาเลต", "Receiving"],
+        ["PO-7320", "ตรวจ LOT และวันหมดอายุ", "QC"],
+        ["RTN-104", "สินค้าคืนจากลูกค้า", "Return"]
+      ],
+      outbound: [
+        ["SO-4481", "รอบ Picking โซน A/B", "Picking"],
+        ["SO-4488", "รอ Packing 22 กล่อง", "Packing"],
+        ["SHIP-192", "รถรอบ 16:00", "Shipping"]
+      ],
+      alerts: [
+        ["A-09", "Stock ต่ำกว่าระดับปลอดภัย", "Low"],
+        ["C-04", "Serial ไม่ตรงกับใบรับ", "Check"],
+        ["D-12", "พื้นที่ใกล้เต็ม", "Capacity"]
+      ]
+    };
+
+    const lanes = [
+      ["Receiving", [["PO-7319", "สินค้าเข้าท่ารับ 2"], ["RTN-104", "ตรวจสภาพคืนสินค้า"]]],
+      ["Put Away", [["PUT-552", "แนะนำ Location B-07"], ["PUT-553", "ย้ายจากพื้นที่พักสินค้า"]]],
+      ["Picking", [["PICK-219", "รอบลูกค้า Retail North"], ["PICK-220", "หยิบ Serial เฉพาะ"]]],
+      ["Shipping", [["SHIP-192", "รอปิดรอบรถ"], ["DOC-882", "พิมพ์เอกสารส่งของ"]]]
+    ];
+
+    const masterData = {
+      Warehouse: [
+        ["WH-BKK-01", "ศูนย์กระจายสินค้ากรุงเทพ", "Michael Trang", "Active", 82],
+        ["WH-TRG-02", "โซนควบคุมความเย็นตรัง", "Michael Trang", "Active", 64],
+        ["WH-RTN-03", "ศูนย์รับคืนสินค้า", "Customer A", "Maintenance", 38]
+      ],
+      Location: [
+        ["A-01", "ชั้นหยิบด่วน", "Warehouse", "Active", 92],
+        ["B-07", "ช่องสำรอง", "Warehouse", "Active", 58],
+        ["D-12", "พื้นที่ล้นคลัง", "Warehouse", "Warning", 95]
+      ],
+      Product: [
+        ["MTL-RICE-25", "ข้าวพรีเมียม 25 กก.", "Michael Trang", "Active", 71],
+        ["MTL-ICE-01", "ชุดควบคุมความเย็น", "Supplier Dock", "Active", 46],
+        ["TRG-PART-9", "อะไหล่เครื่องจักร", "Customer A", "Hold", 24]
+      ],
+      Customer: [
+        ["CUS-001", "Retail North", "Admin", "Active", 88],
+        ["CUS-002", "Southern Market", "Admin", "Active", 67],
+        ["CUS-003", "Export Partner", "Admin", "Review", 39]
+      ],
+      Supplier: [
+        ["SUP-019", "Trang Pack Co.", "Procurement", "Active", 74],
+        ["SUP-021", "Cold Move", "Procurement", "Active", 51],
+        ["SUP-034", "Parts Prime", "Procurement", "Paused", 29]
+      ]
+    };
+
+    const reports = [
+      ["สต็อกคงเหลือ", "แยกตามคลัง ตำแหน่งจัดเก็บ ล็อต ชุดสินค้า และหมายเลขสินค้า", "พร้อม"],
+      ["อายุงานรับเข้า", "เวลารอรับเข้าและจัดเก็บ", "ตรวจสอบ"],
+      ["ส่งออกตรงเวลา", "หยิบ แพ็ก และจัดส่งเทียบเวลาเป้าหมาย", "พร้อม"],
+      ["ส่วนต่างสินค้าคงคลัง", "ส่วนต่างจากการนับสต็อกรอบย่อย", "ต้องอนุมัติ"]
+    ];
+
+    const releaseItems = [
+      ["Requirement Trace", "เชื่อม Requirement กับงานพัฒนาและ Test Case", 84],
+      ["Automated Test", "ทดสอบ Login, Role, CRUD และ Workflow", 72],
+      ["คู่มือผู้ใช้", "คู่มือผู้ดูแลระบบ ทีมคลังสินค้า และลูกค้า", 68],
+      ["Data Migration", "เตรียมโครงสร้างฐานข้อมูลและข้อมูลตั้งต้น", 61],
+      ["Go-live Plan", "แผนสำรองและรายการตรวจวันขึ้นระบบ", 77]
+    ];
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    function toast(message) {
+      const box = $("#toast");
+      box.textContent = message;
+      box.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => box.classList.remove("show"), 2500);
+    }
+
+    function renderMap() {
+      const map = $("#warehouseMap");
+      map.innerHTML = locations.map(loc => `
+        <button class="slot ${loc.type} ${loc.slot === state.selectedLocation ? "selected" : ""}" type="button" data-slot="${loc.slot}" aria-label="${loc.slot} ความจุ ${loc.fill}%">${loc.slot}</button>
+      `).join("");
+      $$(".slot").forEach(button => {
+        button.addEventListener("click", () => {
+          state.selectedLocation = button.dataset.slot;
+          renderMap();
+          renderLocationDetail();
+        });
+      });
+    }
+
+    function renderLocationDetail() {
+      const loc = locations.find(item => item.slot === state.selectedLocation) || locations[0];
+      $("#locationDetail").innerHTML = `
+        <div class="mini-item"><div class="avatar">${loc.slot[0]}</div><div><strong>${loc.slot}</strong><p style="margin:4px 0 0;color:var(--muted)">ผู้รับผิดชอบ: ${loc.owner}</p></div><span class="pill">ใช้พื้นที่ ${loc.fill}%</span></div>
+        <div class="mini-item"><div class="avatar">รหัส</div><div><strong>${loc.sku}</strong><p style="margin:4px 0 0;color:var(--muted)">ล็อต/ชุดสินค้า: ${loc.lot}</p></div><span class="pill">${loc.type === "empty" ? "ว่าง" : "พร้อมใช้"}</span></div>
+        <div class="mini-item"><div class="avatar">↗</div><div><strong>คำแนะนำระบบ</strong><p style="margin:4px 0 0;color:var(--muted)">${loc.fill > 85 ? "ลดการรับเข้าและเปิดพื้นที่สำรอง" : loc.fill < 30 ? "เหมาะสำหรับจัดเก็บรอบถัดไป" : "ใช้งานได้ตามปกติ"}</p></div><span class="pill">คำแนะนำ</span></div>
+      `;
+    }
+
+    function renderMiniList(id, list) {
+      $(id).innerHTML = list.map(([code, text, status]) => `
+        <div class="mini-item">
+          <div class="avatar">${code.slice(0, 2)}</div>
+          <div><strong>${code}</strong><p style="margin:4px 0 0;color:var(--muted)">${text}</p></div>
+          <span class="pill">${status}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderKanban() {
+      $("#kanban").innerHTML = lanes.map(([lane, tasks]) => `
+        <div class="lane">
+          <h3>${lane}<span class="pill">${tasks.length}</span></h3>
+          ${tasks.map(([title, detail]) => `<div class="task" draggable="true"><strong>${title}</strong><p>${detail}</p></div>`).join("")}
+        </div>
+      `).join("");
+    }
+
+    function renderModules() {
+      const symbols = { Warehouse: "⌂", Location: "⌖", Product: "□", Customer: "◇", Supplier: "↔" };
+      $("#moduleCards").innerHTML = Object.keys(masterData).map(name => `
+        <button class="module ${state.activeModule === name ? "active" : ""}" type="button" data-module="${name}">
+          <span class="symbol">${symbols[name]}</span>
+          <span><strong>${name}</strong><p>${masterData[name].length} รายการ • แสดงตามสิทธิ์ผู้ใช้</p></span>
+        </button>
+      `).join("");
+      $$(".module").forEach(button => {
+        button.addEventListener("click", () => {
+          state.activeModule = button.dataset.module;
+          renderModules();
+          renderMasterRows();
+        });
+      });
+    }
+
+    function renderMasterRows() {
+      const term = $("#masterSearch").value.toLowerCase();
+      $("#moduleTitle").textContent = `${state.activeModule} Master`;
+      const rows = masterData[state.activeModule].filter(row => row.join(" ").toLowerCase().includes(term));
+      $("#masterRows").innerHTML = rows.map(row => `
+        <tr>
+          <td><strong>${row[0]}</strong></td>
+          <td>${row[1]}</td>
+          <td>${row[2]}</td>
+          <td><span class="pill">${row[3]}</span></td>
+          <td><div class="meter" aria-label="${row[4]} เปอร์เซ็นต์"><i style="width:${row[4]}%"></i></div></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderReports() {
+      const values = [64, 79, 58, 88, 72, 96, 83];
+      const days = ["จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์", "อาทิตย์"];
+      $("#throughputChart").innerHTML = values.map((value, index) => `
+        <div class="bar" style="height:${value}%"><span>${value}</span><em>${days[index]}</em></div>
+      `).join("");
+      renderMiniList("#reportList", reports);
+    }
+
+    function renderRelease() {
+      $("#releaseCards").innerHTML = [
+        ["Test Coverage", "72%", "เพิ่มการทดสอบขั้นตอน Outbound"],
+        ["Docs Ready", "68%", "คู่มือ Customer เหลืออีก 1 บท"],
+        ["Release Confidence", "81%", "พร้อม Pilot กับคลังหลัก"]
+      ].map(item => `
+        <article class="stat">
+          <span>${item[0]}</span>
+          <strong>${item[1]}</strong>
+          <div class="trend">${item[2]}</div>
+        </article>
+      `).join("");
+      $("#releaseChecklist").innerHTML = releaseItems.map(([title, detail, percent]) => `
+        <div class="phase">
+          <b>${percent}%</b>
+          <div><strong>${title}</strong><small>${detail}</small></div>
+          <span class="pill">${percent >= 80 ? "พร้อม" : "ปรับปรุง"}</span>
+        </div>
+      `).join("");
+    }
+
+    function applyRole() {
+      const isCustomer = state.role === "Customer";
+      $("#issues").textContent = isCustomer ? "2" : "7";
+      $("#sla").textContent = state.role === "Warehouse" ? "96%" : "94%";
+      $("#accuracy").textContent = state.role === "Admin" ? "98.7%" : "97.9%";
+      $("#inboundCount").textContent = isCustomer ? "8" : "42";
+      const roleNames = { Admin: "ผู้ดูแลระบบ", Warehouse: "ทีมคลังสินค้า", Customer: "ลูกค้า" };
+      toast(`เปลี่ยนเป็นมุมมอง${roleNames[state.role]}`);
+    }
+
+    function bindEvents() {
+      $$(".nav button").forEach(button => {
+        button.addEventListener("click", () => {
+          $$(".nav button").forEach(item => item.classList.remove("active"));
+          button.classList.add("active");
+          $$(".section").forEach(section => section.classList.remove("active"));
+          $(`#${button.dataset.view}`).classList.add("active");
+          $("#nav").classList.remove("open");
+        });
+      });
+      $("#menuBtn").addEventListener("click", () => $("#nav").classList.toggle("open"));
+      $("#roleSelect").addEventListener("change", event => {
+        state.role = event.target.value;
+        applyRole();
+      });
+      $("#scanBtn").addEventListener("click", () => {
+        const scans = ["ล็อต-260710 → ข-07", "ใบขาย-4481 → หยิบ ก-01", "หมายเลข-99821 → รอตรวจคุณภาพ", "ใบสั่งซื้อ-7320 → ท่ารับ 3"];
+        state.scanIndex = (state.scanIndex + 1) % scans.length;
+        $("#scanText").textContent = `สแกนสำเร็จ: ${scans[state.scanIndex]}`;
+        toast("บันทึกการสแกนในระบบแล้ว");
+      });
+      $("#optimizeBtn").addEventListener("click", () => toast("ระบบจัดเส้นทางหยิบสินค้าใหม่: A-01 → A-09 → B-07"));
+      $("#cycleBtn").addEventListener("click", () => toast("สร้างงานนับสต็อกรอบย่อยสำหรับ A-09, C-04, D-12"));
+      $("#addTask").addEventListener("click", () => {
+        lanes[0][1].push([`ใบสั่งซื้อ-${Math.floor(7300 + Math.random() * 90)}`, "งานรับสินค้าใหม่จากการจำลอง"]);
+        renderKanban();
+        toast("เพิ่มงานจำลองในคิวรับสินค้าแล้ว");
+      });
+      $("#masterSearch").addEventListener("input", renderMasterRows);
+      $("#reportBtn").addEventListener("click", () => toast("สร้างชุดรายงานประจำวันพร้อมส่งให้ผู้บริหาร"));
+      $("#releaseBtn").addEventListener("click", () => toast("ความพร้อมปล่อยใช้งาน: พร้อมทดลองใช้หลังปิดกรณีทดสอบสำคัญ"));
+    }
+
+    function boot() {
+      renderMap();
+      renderLocationDetail();
+      renderMiniList("#inboundList", queueData.inbound);
+      renderMiniList("#outboundList", queueData.outbound);
+      renderMiniList("#alertList", queueData.alerts);
+      renderKanban();
+      renderModules();
+      renderMasterRows();
+      renderReports();
+      renderRelease();
+      bindEvents();
+    }
+
+    boot();
+  </script>
+</body>
+</html>
